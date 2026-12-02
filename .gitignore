@@ -12,3 +12,5 @@ android/*.jks
 android/app/
 android/build/
 android/.gradle/
+# Instaladores personales con la llave de Google (no se suben)
+privado/
