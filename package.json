@@ -1,0 +1,39 @@
+{
+  "name": "lenin-fit",
+  "productName": "LENIN Fit",
+  "version": "1.0.0",
+  "description": "Diario, comida, entrenamiento y progreso",
+  "author": "Lenin",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.lenin.fit",
+    "productName": "LENIN Fit",
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js", "preload.js", "gdrive-desktop.js", "gdrive-config.json", "package.json",
+      "index.html", "privacidad.html", "manifest.webmanifest", "css/**", "js/**", "assets/**"
+    ],
+    "win": { "icon": "assets/icon.png", "target": ["nsis", "portable"] },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "LENIN Fit",
+      "artifactName": "LENIN Fit - Instalador ${version}.${ext}",
+      "installerLanguages": ["es_ES"],
+      "language": "3082"
+    },
+    "portable": { "artifactName": "LENIN Fit - Portable ${version}.${ext}" }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

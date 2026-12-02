@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+# Credenciales OAuth de la app de escritorio (no se suben)
+gdrive-config.json
+# Llave de firma del APK (NUNCA se sube)
+android/*.keystore
+android/*.jks
+android/app/
+android/build/
+android/.gradle/
