@@ -5,7 +5,7 @@
    ========================================================= */
 'use strict';
 
-const APP_ID = 'lenin-fit', APP_VERSION = '1.0.0';
+const APP_ID = 'lenin-fit', APP_VERSION = '1.1.0';
 const LB = 2.20462;
 
 /* ---------- Utilidades ---------- */
@@ -314,6 +314,7 @@ const MOBILE_NAV = ['home', 'diary', 'food', 'train', 'more'];
 /* ---------- Render principal ---------- */
 function render() {
   const app = $('#app');
+  if (LOCK.locked) { app.innerHTML = LOCK.view(); return; }
   if (!D.profile) { app.innerHTML = onboardingView(); return; }
   const v = S.view;
   const views = { home: homeView, diary: diaryView, food: foodView, train: trainView, progress: progressView, reminders: remindersView, settings: settingsView, more: moreView };
@@ -336,6 +337,7 @@ function render() {
   afterRender();
 }
 function afterRender() {
+  if (S.view === 'settings') LOCK.fillBioSlot();
   $$('img[data-photo]').forEach(async img => { const u = await photoUrl(img.dataset.photo); if (u) img.src = u; else img.closest('.ph')?.classList.add('missing'); });
 }
 
@@ -1114,6 +1116,10 @@ function settingsView() {
       <form class="search-row" id="usda-form"><input class="input" name="key" value="${esc(D.settings.usdaKey)}" placeholder="Llave USDA (opcional)"><button class="btn">Guardar</button></form>
     </section>
     <section class="card">
+      <h3>🔒 Bloqueo de la app</h3>
+      ${LOCK.settingsHtml()}
+    </section>
+    <section class="card">
       <h3>💾 Respaldo</h3>
       <p class="muted small">Descarga un archivo con todos tus datos (sin las fotos) o carga uno anterior.</p>
       <div class="quick"><button class="btn" data-act="export">⬇️ Descargar respaldo</button><label class="btn">⬆️ Importar respaldo<input type="file" accept=".json,application/json" class="hidden" data-input="import"></label></div>
@@ -1274,7 +1280,7 @@ const ACT = {
   reset: () => {
     if (!confirm('¿Borrar TODOS tus datos de este dispositivo? Si tienes Google Drive conectado, la copia de Drive se queda.')) return;
     if (prompt('Escribe BORRAR para confirmar') !== 'BORRAR') return;
-    [K_DATA, K_LOCAL_TS, K_REMOTE_TS, K_SYNC, K_FIRED].forEach(k => localStorage.removeItem(k));
+    [K_DATA, K_LOCAL_TS, K_REMOTE_TS, K_SYNC, K_FIRED, K_LOCK].forEach(k => localStorage.removeItem(k));
     GD.disconnect().catch(() => {});
     indexedDB.deleteDatabase('lenin-fit');
     D = defaultData(); S.view = 'home'; render();
@@ -1305,6 +1311,8 @@ const ACT = {
     localStorage.removeItem(K_SYNC); SYNC.status = ''; SYNC.last = null; render();
   },
 };
+
+Object.assign(ACT, LOCK_ACT);
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click', e => {
@@ -1414,6 +1422,7 @@ setInterval(() => $$('.ex-img').forEach(b => b.classList.toggle('alt')), 1300);
 
 /* ---------- Inicio ---------- */
 (async function init() {
+  LOCK.locked = LOCK.on();
   if (syncOn()) await syncCheck({ initial: true });
   render();
   let lastDay = todayStr();

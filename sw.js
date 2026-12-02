@@ -1,9 +1,9 @@
 // LENIN Fit — service worker: permite usar la app sin internet
 // Cambia VERSION en cada publicación para que los móviles descarguen la versión nueva.
-const VERSION = 'lf-1.0.0';
+const VERSION = 'lf-1.1.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
-  'js/config.js', 'js/gdrive.js', 'js/foods.js', 'js/exercises.js', 'js/app.js',
+  'js/config.js', 'js/gdrive.js', 'js/foods.js', 'js/exercises.js', 'js/lock.js', 'js/app.js',
   'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png',
 ];
 const IMG_CACHE = 'lf-exercise-img';
